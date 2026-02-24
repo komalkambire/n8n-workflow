@@ -1,0 +1,970 @@
+{
+  "name": "Download youtube video + Facebook",
+  "nodes": [
+    {
+      "parameters": {
+        "pollTimes": {
+          "item": [
+            {
+              "hour": 0
+            }
+          ]
+        },
+        "documentId": {
+          "__rl": true,
+          "value": "1gFWRhQDF3qi1gZBrpWFGNQI0AEgH6yXyiy0OyildOdM",
+          "mode": "list",
+          "cachedResultName": "You Tube",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gFWRhQDF3qi1gZBrpWFGNQI0AEgH6yXyiy0OyildOdM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gFWRhQDF3qi1gZBrpWFGNQI0AEgH6yXyiy0OyildOdM/edit#gid=0"
+        },
+        "event": "rowAdded",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheetsTrigger",
+      "typeVersion": 1,
+      "position": [
+        -896,
+        -560
+      ],
+      "id": "a9176ba5-b2a7-4f32-9065-efd7cdedb389",
+      "name": "Google Sheets Trigger",
+      "credentials": {
+        "googleSheetsTriggerOAuth2Api": {
+          "id": "8QIklEGNcx1ZXcy5",
+          "name": "Google Sheets Trigger account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "2d059c17-b7c3-43cc-9de6-4cec5ebe5307",
+              "name": "handle",
+              "value": "=https://www.youtube.com/@{{ $json.Channel_Url.split(\"@\")[1]?.split(\"/\")[0] }}\n",
+              "type": "string"
+            },
+            {
+              "id": "7d8ec955-7c9a-42b5-8911-648918068a69",
+              "name": "Channel Url",
+              "value": "={{ $json.Channel_Url }}",
+              "type": "string"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -256,
+        -544
+      ],
+      "id": "c0aab04f-a0a0-4609-acb9-71f0935b6de6",
+      "name": "extract channel handle"
+    },
+    {
+      "parameters": {
+        "fieldToSplitOut": "items",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitOut",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -336
+      ],
+      "id": "0afd9297-726b-4f0c-b6e0-94f6d1874690",
+      "name": "Split Out"
+    },
+    {
+      "parameters": {
+        "operation": "appendOrUpdate",
+        "documentId": {
+          "__rl": true,
+          "value": "1gFWRhQDF3qi1gZBrpWFGNQI0AEgH6yXyiy0OyildOdM",
+          "mode": "list",
+          "cachedResultName": "You Tube",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gFWRhQDF3qi1gZBrpWFGNQI0AEgH6yXyiy0OyildOdM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1540278939,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gFWRhQDF3qi1gZBrpWFGNQI0AEgH6yXyiy0OyildOdM/edit#gid=1540278939"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Uploaded Time": "={{ $('fetch videos').item.json.items[0].snippet.publishedAt }}",
+            "Status": "Pending",
+            "Video_Url": "=https://www.youtube.com/watch?v={{ $json.snippet.resourceId.videoId }}\n\n"
+          },
+          "matchingColumns": [
+            "Video_Url"
+          ],
+          "schema": [
+            {
+              "id": "Video_Url",
+              "displayName": "Video_Url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Uploaded Time",
+              "displayName": "Uploaded Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -448,
+        -112
+      ],
+      "id": "952a2a1c-cdfb-4586-a389-de1694113ff4",
+      "name": "Append or update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gtn3aUjfh7Bn9j0Q",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -64,
+        -112
+      ],
+      "id": "9d9b32d2-b05b-49ad-b239-b58b941d0c8e",
+      "name": "Loop Over Items"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "b89d7793-11e7-46b8-bb96-683784f78208",
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "=Pending",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -272,
+        -112
+      ],
+      "id": "2aa76976-bfd4-4662-b903-09eba1f23f55",
+      "name": "Filter"
+    },
+    {
+      "parameters": {
+        "name": "={{$binary.data.fileName}}",
+        "driveId": {
+          "__rl": true,
+          "value": "My Drive",
+          "mode": "list",
+          "cachedResultName": "My Drive",
+          "cachedResultUrl": "https://drive.google.com/drive/my-drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "1xSu8RtloQDNrb2769Lz5Xn9z9OojDYh-",
+          "mode": "list",
+          "cachedResultName": "My video",
+          "cachedResultUrl": "https://drive.google.com/drive/folders/1xSu8RtloQDNrb2769Lz5Xn9z9OojDYh-"
+        },
+        "options": {
+          "simplifyOutput": true
+        }
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        256,
+        48
+      ],
+      "id": "7bf07d4d-842a-487e-8fec-95ddba2c90cd",
+      "name": "Upload file",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "8emrmHgiz6NjWMaV",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1gFWRhQDF3qi1gZBrpWFGNQI0AEgH6yXyiy0OyildOdM",
+          "mode": "list",
+          "cachedResultName": "You Tube",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gFWRhQDF3qi1gZBrpWFGNQI0AEgH6yXyiy0OyildOdM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": 1540278939,
+          "mode": "list",
+          "cachedResultName": "Sheet2",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gFWRhQDF3qi1gZBrpWFGNQI0AEgH6yXyiy0OyildOdM/edit#gid=1540278939"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Video_Url": "={{ $('HTTP Request1').item.json.Video_Url }}",
+            "Status": "=Done",
+            "Uploaded Time": "={{ $('HTTP Request1').item.json['Uploaded Time'] }}"
+          },
+          "matchingColumns": [
+            "Video_Url"
+          ],
+          "schema": [
+            {
+              "id": "Video_Url",
+              "displayName": "Video_Url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Uploaded Time",
+              "displayName": "Uploaded Time",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        1056,
+        96
+      ],
+      "id": "d0c8f8d1-5c5c-49c6-bf9f-a2f2f328afb5",
+      "name": "Update row in sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gtn3aUjfh7Bn9j0Q",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://www.googleapis.com/youtube/v3/playlistItems",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "part",
+              "value": "snippet"
+            },
+            {
+              "name": "playlistId",
+              "value": "={{$json[\"items\"][0][\"contentDetails\"][\"relatedPlaylists\"][\"uploads\"]}}"
+            },
+            {
+              "name": "order",
+              "value": "date"
+            },
+            {
+              "name": "maxResults",
+              "value": "1"
+            },
+            {
+              "name": "type",
+              "value": "video"
+            },
+            {
+              "name": "key",
+              "value": "AIzaSyAxgca_NZN3D0euq6cdqW44YdxiDYEBUNI"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -256,
+        -336
+      ],
+      "id": "0a6991bf-b714-4a9f-adc9-d4a5efe905b5",
+      "name": "fetch videos"
+    },
+    {
+      "parameters": {
+        "url": "https://www.googleapis.com/youtube/v3/search",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "part",
+              "value": "snippet"
+            },
+            {
+              "name": "type",
+              "value": "channel"
+            },
+            {
+              "name": "q",
+              "value": "={{$json[\"handle\"]}}"
+            },
+            {
+              "name": "key",
+              "value": "AIzaSyAxgca_NZN3D0euq6cdqW44YdxiDYEBUNI"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -80,
+        -544
+      ],
+      "id": "5cd991dc-db64-4ae4-857e-382e1a98cc2e",
+      "name": "Get Channel ID"
+    },
+    {
+      "parameters": {
+        "url": "https://www.googleapis.com/youtube/v3/channels",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "part",
+              "value": "contentDetails"
+            },
+            {
+              "name": "id",
+              "value": "={{$node[\"Get Channel ID\"].json[\"items\"][0][\"id\"][\"channelId\"]}}\n"
+            },
+            {
+              "name": "key",
+              "value": "AIzaSyAxgca_NZN3D0euq6cdqW44YdxiDYEBUNI"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        -416,
+        -336
+      ],
+      "id": "f28d6558-8d70-46fd-86fe-655d6e1ed7d7",
+      "name": "HTTP Request"
+    },
+    {
+      "parameters": {
+        "amount": 0.1,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1200,
+        96
+      ],
+      "id": "12dbac8d-2e7e-425b-9214-b6c074a6a09b",
+      "name": "Wait",
+      "webhookId": "fcd3408f-a19f-4933-b87d-0f9ee61334a6"
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1gFWRhQDF3qi1gZBrpWFGNQI0AEgH6yXyiy0OyildOdM",
+          "mode": "list",
+          "cachedResultName": "You Tube",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gFWRhQDF3qi1gZBrpWFGNQI0AEgH6yXyiy0OyildOdM/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list",
+          "cachedResultName": "Sheet1",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1gFWRhQDF3qi1gZBrpWFGNQI0AEgH6yXyiy0OyildOdM/edit#gid=0"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Status": "=Done",
+            "Channel_Url": "={{ $('Loop Over Items1').item.json.Channel_Url }}",
+            "row_number": 0
+          },
+          "matchingColumns": [
+            "Status"
+          ],
+          "schema": [
+            {
+              "id": "Channel_Url",
+              "displayName": "Channel_Url",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "row_number",
+              "displayName": "row_number",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "number",
+              "canBeUsedToMatch": true,
+              "readOnly": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        480,
+        352
+      ],
+      "id": "f46cf6a0-4c2c-4e2f-a112-aa65c468bf85",
+      "name": "Update row in sheet1",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "gtn3aUjfh7Bn9j0Q",
+          "name": "Google Sheets account 2"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "=http://localhost:3000/download?url={{ $json.Video_Url }}\n\n",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        80,
+        -16
+      ],
+      "id": "d524c189-1ef1-4bdd-859e-ecf0a6c5b8ac",
+      "name": "HTTP Request1"
+    },
+    {
+      "parameters": {
+        "url": "=https://www.googleapis.com/drive/v3/files/{{ $('Download').item.json.id }}?alt=media",
+        "authentication": "predefinedCredentialType",
+        "nodeCredentialType": "googleDriveOAuth2Api",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "=data"
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        768,
+        -64
+      ],
+      "id": "6b498a14-a907-4a6b-bb14-ff9939652751",
+      "name": "HTTP Request3",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "8emrmHgiz6NjWMaV",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "download",
+        "fileId": {
+          "__rl": true,
+          "value": "={{ $json.id }}",
+          "mode": "id"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleDrive",
+      "typeVersion": 3,
+      "position": [
+        416,
+        48
+      ],
+      "id": "6997530c-fa3a-41c4-8514-8e558dfa786a",
+      "name": "Download",
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "8emrmHgiz6NjWMaV",
+          "name": "Google Drive account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph-video.facebook.com/v19.0/979911271872466/videos",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "access_token",
+              "value": "EAAMoqFiqQiYBQq4qQtKYxmRvHegh05BfgVaDyKZAoCDhjKW7GUMfdcuCnvzr5SlbQCvqnojTAXIHZCu8oZBJT6vd5W0kGJ9zZCdI1lSacSJACkTl3BI9urNRZB23D4N0dj8xur1jrtIzZC8mjkZC0Pk5JkTdkvNaLNQmU4cZCnaAkJFKxdnnFtjaURYuBJcGgmgspcf08zHw3piZBpSsZBTxRmnTE4cW2AYJpfdXNZBxbAZD"
+            }
+          ]
+        },
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "name": "file_url",
+              "value": "=https://drive.google.com/uc?export=download&id={{ $json.id }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.4,
+      "position": [
+        912,
+        -80
+      ],
+      "id": "7eb0d5bc-1d9e-4be7-afbf-c3589a9db22e",
+      "name": "HTTP Request4"
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "operation": "upload",
+        "title": "={{ $json.name }}",
+        "regionCode": "IN",
+        "categoryId": "1",
+        "options": {
+          "description": "My n8n Video",
+          "privacyStatus": "private"
+        }
+      },
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
+      "position": [
+        640,
+        112
+      ],
+      "id": "c255f212-295c-46c4-ab76-6738318b3438",
+      "name": "Upload a video",
+      "credentials": {
+        "youTubeOAuth2Api": {
+          "id": "IQyUkPYyTNl0mskn",
+          "name": "YouTube account 3"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "options": {
+            "caseSensitive": true,
+            "leftValue": "",
+            "typeValidation": "strict",
+            "version": 3
+          },
+          "conditions": [
+            {
+              "id": "ce785465-a21f-4c15-b54f-c71675771fe4",
+              "leftValue": "={{ $json.Status }}",
+              "rightValue": "Pending",
+              "operator": {
+                "type": "string",
+                "operation": "equals"
+              }
+            }
+          ],
+          "combinator": "and"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.filter",
+      "typeVersion": 2.3,
+      "position": [
+        -720,
+        -560
+      ],
+      "id": "2a2b94a9-768a-4f67-b6ab-443ae7268781",
+      "name": "Filter1"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        -480,
+        -560
+      ],
+      "id": "c69a6cc2-5a42-483a-9c7b-44b92c5034cc",
+      "name": "Loop Over Items1"
+    }
+  ],
+  "pinData": {},
+  "connections": {
+    "Google Sheets Trigger": {
+      "main": [
+        [
+          {
+            "node": "Filter1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "extract channel handle": {
+      "main": [
+        [
+          {
+            "node": "Get Channel ID",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Split Out": {
+      "main": [
+        [
+          {
+            "node": "Append or update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append or update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Filter",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet1",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "HTTP Request1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "Download",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "fetch videos": {
+      "main": [
+        [
+          {
+            "node": "Split Out",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Channel ID": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request": {
+      "main": [
+        [
+          {
+            "node": "fetch videos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Update row in sheet1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request1": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download": {
+      "main": [
+        [
+          {
+            "node": "Upload a video",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "HTTP Request3",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request3": {
+      "main": [
+        [
+          {
+            "node": "HTTP Request4",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "HTTP Request4": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload a video": {
+      "main": [
+        [
+          {
+            "node": "Update row in sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Filter1": {
+      "main": [
+        [
+          {
+            "node": "Loop Over Items1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Over Items1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "extract channel handle",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "active": false,
+  "settings": {
+    "executionOrder": "v1",
+    "binaryMode": "separate",
+    "availableInMCP": false
+  },
+  "versionId": "522a5e90-4295-4637-a2a7-dc029154909c",
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "e5c46ff52e899a9f78ca30b4598cdf5ccc4ce334482de35158823fc9c90bf3d7"
+  },
+  "id": "icxTUx8PgSln7iYw3lYMY",
+  "tags": []
+}
